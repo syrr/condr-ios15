@@ -2,10 +2,10 @@ import SwiftUI
 
 /// An Agent elsewhere started to need you or finished, while you look at something else.
 struct BannerView: View {
-    @Environment(Session.self) private var session
-    @Environment(Router.self) private var router
-    @Environment(AppLock.self) private var lock
-    @Environment(Alerts.self) private var alerts
+    @EnvironmentObject private var session: Session
+    @EnvironmentObject private var router: Router
+    @EnvironmentObject private var lock: AppLock
+    @EnvironmentObject private var alerts: Alerts
 
     var body: some View {
         Group {
@@ -35,12 +35,12 @@ struct BannerView: View {
                     .padding(.leading, 12)
                     .padding(.trailing, 18)
                     .padding(.vertical, 11)
-                    .contentShape(.rect)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("banner")
                 .glassEffect(
-                    .regular.interactive(), in: .rect(cornerRadius: 28, style: .continuous)
+                    .regular.interactive(), in: RoundedRectangle(cornerRadius: 28, style: .continuous)
                 )
                 .padding(.horizontal, 10)
                 .gesture(
@@ -52,13 +52,13 @@ struct BannerView: View {
                 .accessibilityHint("Opens its terminal")
             }
         }
-        .animation(.spring(duration: 0.5, bounce: 0.25), value: alerts.banner)
+        .animation(.spring(response: 0.5, dampingFraction: 0.8), value: alerts.banner)
     }
 }
 
 /// A failed operation as one message to read, copy and dismiss (ADR 0020).
 struct ErrorToast: View {
-    @Environment(Alerts.self) private var alerts
+    @EnvironmentObject private var alerts: Alerts
 
     var body: some View {
         Group {
@@ -73,29 +73,29 @@ struct ErrorToast: View {
                     Button("Copy") { UIPasteboard.general.string = message }
                         .font(.subheadline.weight(.semibold))
                         .frame(minWidth: 44, minHeight: 44)
-                        .contentShape(.rect)
+                        .contentShape(Rectangle())
                     Button("Dismiss", systemImage: "xmark") { alerts.dismissError() }
                         .labelStyle(.iconOnly)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.secondary)
                         .frame(width: 44, height: 44)
-                        .contentShape(.rect)
+                        .contentShape(Rectangle())
                 }
                 .padding(.leading, 16)
                 .padding(.trailing, 6)
                 .padding(.vertical, 4)
-                .glassEffect(.regular, in: .rect(cornerRadius: 24, style: .continuous))
+                .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                 .padding(.horizontal, 12)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .animation(.spring(duration: 0.45, bounce: 0.2), value: alerts.error)
+        .animation(.spring(response: 0.45, dampingFraction: 0.8), value: alerts.error)
     }
 }
 
 /// A passing word, such as "Copied to clipboard".
 struct NoticeToast: View {
-    @Environment(Alerts.self) private var alerts
+    @EnvironmentObject private var alerts: Alerts
 
     var body: some View {
         Group {
@@ -104,10 +104,10 @@ struct NoticeToast: View {
                     .font(.subheadline.weight(.medium))
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
-                    .glassEffect(.regular, in: .capsule)
+                    .glassEffect(.regular, in: Capsule())
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .animation(.spring(duration: 0.45, bounce: 0.2), value: alerts.notice)
+        .animation(.spring(response: 0.45, dampingFraction: 0.8), value: alerts.notice)
     }
 }

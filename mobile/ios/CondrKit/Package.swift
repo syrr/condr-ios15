@@ -6,7 +6,7 @@ import PackageDescription
 
 let package = Package(
     name: "CondrKit",
-    platforms: [.iOS(.v26)],
+    platforms: [.iOS(.v15)],
     products: [
         .library(name: "CondrKit", targets: ["CondrKit"]),
     ],

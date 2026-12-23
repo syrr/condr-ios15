@@ -24,7 +24,7 @@ extension SavedDevice: @retroactive Codable {
 /// without its invite and the name the Server goes by, in the app group's defaults.
 @MainActor
 final class SavedDeviceStore {
-    static let appGroup = "group.dev.condr.companion"
+    static let appGroup = "group.dev.condr.companion.ios15"
     private static let key = "devices"
 
     private(set) var devices: [SavedDevice]

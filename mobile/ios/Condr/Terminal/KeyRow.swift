@@ -46,7 +46,7 @@ struct KeyRow: View {
                     .frame(minWidth: 46, minHeight: 44)
             }
             .buttonStyle(KeyStyle(repeating: { press(.backspace) }))
-            .glassEffect(.regular.interactive(), in: .capsule)
+            .glassEffect(.regular.interactive(), in: Capsule())
             .accessibilityLabel("Backspace")
             .accessibilityIdentifier("terminalBackspace")
             // Named apart from the soft keyboard's own Return key.
@@ -81,7 +81,7 @@ struct KeyRow: View {
                 .frame(minWidth: 46, minHeight: 44)
         }
         .buttonStyle(.plain)
-        .glassEffect(.regular.interactive(), in: .capsule)
+        .glassEffect(.regular.interactive(), in: Capsule())
         .accessibilityLabel(label)
         .accessibilityIdentifier(id)
     }
@@ -109,7 +109,7 @@ struct KeyRow: View {
             Image(systemName: symbol)
                 .font(.system(size: 14, weight: .semibold))
                 .frame(width: 36, height: 44)
-                .contentShape(.rect)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -162,7 +162,7 @@ private struct ScrolledKey<Content: View>: View {
 
     var body: some View {
         content
-            .glassEffect(glass.interactive(whole), in: .capsule)
+            .glassEffect(glass.interactive(whole), in: Capsule())
             .onScrollVisibilityChange(threshold: 0.99) { whole = $0 }
     }
 }

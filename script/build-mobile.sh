@@ -28,7 +28,7 @@ bindgen() {
 case "${1:-}" in
 ios)
   # The C in ring and blake3 and the Rust around it link for one iOS, the app's oldest (ADR 0042).
-  export IPHONEOS_DEPLOYMENT_TARGET=26.0
+  export IPHONEOS_DEPLOYMENT_TARGET=15.0
   device=aarch64-apple-ios
   simulator=aarch64-apple-ios-sim
   for target in "$device" "$simulator"; do

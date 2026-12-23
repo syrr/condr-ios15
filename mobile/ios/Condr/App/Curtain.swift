@@ -71,7 +71,7 @@ struct Shield: View {
 
 /// The owner's face, finger or passcode before anything shows (ADR 0041).
 struct LockView: View {
-    @Environment(AppLock.self) private var lock
+    @EnvironmentObject private var lock: AppLock
 
     var body: some View {
         ZStack {

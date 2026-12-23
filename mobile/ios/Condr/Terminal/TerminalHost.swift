@@ -52,9 +52,6 @@ struct TerminalHost: UIViewRepresentable {
             target: coordinator, action: #selector(Coordinator.press(_:)))
         press.minimumPressDuration = 0.4
         view.addGestureRecognizer(press)
-        let menu = UIEditMenuInteraction(delegate: coordinator)
-        view.addInteraction(menu)
-        coordinator.menu = menu
         view.accessibilityIdentifier = "terminal"
         return view
     }
@@ -86,11 +83,8 @@ struct TerminalHost: UIViewRepresentable {
     }
 
     @MainActor
-    final class Coordinator: NSObject, TerminalViewDelegate, UIGestureRecognizerDelegate,
-        UIEditMenuInteractionDelegate
-    {
+    final class Coordinator: NSObject, TerminalViewDelegate, UIGestureRecognizerDelegate {
         var host: TerminalHost
-        var menu: UIEditMenuInteraction?
         private var encoder = ScreenEncoder()
         private var shown: TerminalScreen?
         private var lastGrid: (rows: Int, columns: Int, cell: CGSize)?
@@ -217,8 +211,7 @@ struct TerminalHost: UIViewRepresentable {
             switch gesture.state {
             case .began:
                 dragged = 0
-                menu?.dismissMenu()
-            case .changed:
+                case .changed:
                 let translation = gesture.translation(in: view).y
                 gesture.setTranslation(.zero, in: view)
                 dragged += translation
@@ -246,7 +239,6 @@ struct TerminalHost: UIViewRepresentable {
             guard gesture.state == .ended, let view = gesture.view as? Surface,
                 let screen = shown, let at = cell(at: gesture.location(in: view), in: view)
             else { return }
-            menu?.dismissMenu()
             if screen.hasSelection {
                 host.session.clearSelection()
                 return
@@ -271,8 +263,7 @@ struct TerminalHost: UIViewRepresentable {
             else { return }
             switch gesture.state {
             case .began:
-                menu?.dismissMenu()
-                anchor = at
+                    anchor = at
                 reached = at
                 host.session.selectWord(row: at.row, column: at.column)
                 UISelectionFeedbackGenerator().selectionChanged()
@@ -282,25 +273,24 @@ struct TerminalHost: UIViewRepresentable {
                 host.session.selectRange(from: anchor, to: at)
             case .ended:
                 anchor = nil
-                menu?.presentEditMenu(
-                    with: UIEditMenuConfiguration(
-                        identifier: nil, sourcePoint: gesture.location(in: view)))
+                offerCopy(in: view)
             default:
                 anchor = nil
             }
         }
 
-        func editMenuInteraction(
-            _ interaction: UIEditMenuInteraction, menuFor configuration: UIEditMenuConfiguration,
-            suggestedActions: [UIMenuElement]
-        ) -> UIMenu? {
-            UIMenu(children: [
-                UIAction(title: String(localized: "Copy"), image: UIImage(systemName: "doc.on.doc"))
-                {
-                    [weak self] _ in
+        /// iOS 15 has no edit-menu interaction; an action sheet offers the same Copy.
+        private func offerCopy(in view: Surface) {
+            guard let presenter = view.window?.rootViewController else { return }
+            var top = presenter
+            while let presented = top.presentedViewController { top = presented }
+            let sheet = UIAlertController(title: nil, message: nil, preferredStyle: .actionSheet)
+            sheet.addAction(
+                UIAlertAction(title: String(localized: "Copy"), style: .default) { [weak self] _ in
                     self?.host.session.copySelection()
-                }
-            ])
+                })
+            sheet.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel))
+            top.present(sheet, animated: true)
         }
     }
 }

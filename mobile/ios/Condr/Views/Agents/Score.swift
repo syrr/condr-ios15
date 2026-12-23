@@ -9,8 +9,8 @@ struct Score: View {
     let zoom: Namespace.ID
     /// Whether a scrub is under way, for the page to hold still meanwhile.
     @Binding var scrubbing: Bool
-    @Environment(Session.self) private var session
-    @Environment(Router.self) private var router
+    @EnvironmentObject private var session: Session
+    @EnvironmentObject private var router: Router
     /// The first screen's scroll space, where the score measures how far it has been lifted.
     nonisolated static let space = "agents"
     /// The score row's own space, which scrubbing reads the finger and the columns in.
@@ -55,7 +55,7 @@ struct Score: View {
                 }
             }
             .padding(.horizontal, 20)
-            .coordinateSpace(.named(Score.row))
+            .coordinateSpace(name: Score.row)
         }
         .scrollIndicators(.hidden)
         .scrollDisabled(active)
@@ -66,7 +66,7 @@ struct Score: View {
                     - 1,
             ]
         } action: { _, edges in
-            withAnimation(.smooth) { self.edges = edges }
+            withAnimation(.easeInOut) { self.edges = edges }
         }
         .onScrollGeometryChange(for: CGFloat.self) {
             $0.contentOffset.x
@@ -93,7 +93,7 @@ struct Score: View {
         .overlay { GeometryReader { proxy in caption(in: proxy.size.width) } }
         .sensoryFeedback(.selection, trigger: scrub)
         .sensoryFeedback(.impact(weight: .medium), trigger: held) { _, now in now }
-        .animation(.snappy, value: active)
+        .animation(.easeOut, value: active)
         .onChange(of: held) { _, now in
             scrubbing = now
             // Once the touch has ended or been cancelled, and the column's button has seen it.
@@ -151,7 +151,7 @@ struct Score: View {
             .opacity(active ? 0.4 : 1)
         }
         .frame(minWidth: 44, alignment: .leading)
-        .contentShape(.rect.inset(by: -6))
+        .contentShape(Rectangle().inset(by: -6))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(device.label), \(spoken(device, statuses))")
         .accessibilityHint("Opens the computer")
@@ -244,11 +244,11 @@ struct Score: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
-            .background(Color(.secondarySystemGroupedBackground), in: .capsule)
+            .background(Color(.secondarySystemGroupedBackground), in: Capsule())
             .shadow(color: .black.opacity(0.14), radius: 14, y: 6)
             .fixedSize()
             .position(x: min(max(away, 110), width - 110), y: tall * 0.45)
-            .animation(.snappy(duration: 0.2), value: scrub)
+            .animation(.easeOut(duration: 0.2), value: scrub)
             .transition(.scale(scale: 0.85).combined(with: .opacity))
             .allowsHitTesting(false)
             .accessibilityHidden(true)
@@ -292,6 +292,6 @@ struct ColumnPress: ButtonStyle {
         return configuration.label
             .scaleEffect(pressed ? 0.94 : 1, anchor: .bottom)
             .opacity(pressed ? 0.75 : 1)
-            .animation(.snappy(duration: 0.2), value: configuration.isPressed)
+            .animation(.easeOut(duration: 0.2), value: configuration.isPressed)
     }
 }

@@ -1,4 +1,4 @@
-import Observation
+import Combine
 
 enum AppTab: Hashable {
     case agents, devices, settings
@@ -16,14 +16,13 @@ enum SettingsRoute: Hashable {
 
 /// Where the app is: the tab and each tab's stack. Opening a Pane from a banner or the
 /// score lands on the Agents tab, and forgetting a Device drops every route into it.
-@Observable
 @MainActor
-final class Router {
-    var tab: AppTab = .agents
-    var agentsPath: [DeviceRoute] = []
-    var devicesPath: [DeviceRoute] = []
-    var settingsPath: [SettingsRoute] = []
-    var pairingAnother = false
+final class Router: ObservableObject {
+    @Published var tab: AppTab = .agents
+    @Published var agentsPath: [DeviceRoute] = []
+    @Published var devicesPath: [DeviceRoute] = []
+    @Published var settingsPath: [SettingsRoute] = []
+    @Published var pairingAnother = false
 
     /// The first screen is showing, which shows a change itself: a banner there is felt, not shown.
     var showsHome: Bool { tab == .agents && agentsPath.isEmpty }

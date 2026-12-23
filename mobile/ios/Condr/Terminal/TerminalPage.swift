@@ -17,10 +17,10 @@ struct TerminalPage: View {
     }
 
     let ref: PaneRef
-    @Environment(Session.self) private var session
-    @Environment(Preferences.self) private var preferences
-    @Environment(Alerts.self) private var alerts
-    @Environment(Router.self) private var router
+    @EnvironmentObject private var session: Session
+    @EnvironmentObject private var preferences: Preferences
+    @EnvironmentObject private var alerts: Alerts
+    @EnvironmentObject private var router: Router
     @State private var grid: Grid?
     @State private var text = ""
     @State private var control = false
@@ -52,7 +52,7 @@ struct TerminalPage: View {
             }
             .overlay(alignment: .bottomTrailing) { newest }
             .overlay { veil(device) }
-            .safeAreaBar(edge: .bottom) { inputBar(pane) }
+            .safeAreaInset(edge: .bottom) { inputBar(pane) }
             .simultaneousGesture(pinch)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar(pane, workspace: workspace, device: device) }
@@ -121,7 +121,7 @@ struct TerminalPage: View {
             }
             .accessibilityElement(children: .combine)
         }
-        ToolbarItem(placement: .topBarTrailing) {
+        ToolbarItem(placement: .navigationBarTrailing) {
             Menu {
                 Section("Text Size") {
                     ControlGroup {
@@ -147,7 +147,7 @@ struct TerminalPage: View {
                     .frame(width: 44, height: 44)
             }
             .buttonStyle(.plain)
-            .glassEffect(.regular.interactive(), in: .circle)
+            .glassEffect(.regular.interactive(), in: Circle())
             .padding(16)
             .transition(.scale.combined(with: .opacity))
             .accessibilityLabel("Jump to the newest output")
@@ -170,18 +170,18 @@ struct TerminalPage: View {
     }
 
     private var pinch: some Gesture {
-        MagnifyGesture()
+        MagnificationGesture()
             .onChanged { value in
                 let base = baseSize ?? preferences.fontSize
                 if baseSize == nil { baseSize = base }
                 preferences.fontSize = Self.clampFont(
-                    (base * value.magnification * 2).rounded() / 2)
+                    (base * value * 2).rounded() / 2)
             }
             .onEnded { _ in baseSize = nil }
     }
 
     private func resize(by step: Double) {
-        withAnimation(.smooth) {
+        withAnimation(.easeInOut) {
             preferences.fontSize = Self.clampFont(preferences.fontSize + step)
         }
     }
@@ -216,15 +216,26 @@ struct TerminalPage: View {
                             .frame(width: 44, height: 44)
                     }
                     .buttonStyle(.plain)
-                    .glassEffect(.regular.interactive(), in: .circle)
+                    .glassEffect(.regular.interactive(), in: Circle())
                     .transition(.scale.combined(with: .opacity))
                     .accessibilityLabel("Hide Keyboard")
                 }
                 // A draft of as many lines as the reply needs; Return is a line break, and
                 // the terminal's Return is on the key row.
-                TextField(placeholder(pane), text: $text, axis: .vertical)
-                    .lineLimit(1...5)
-                    .font(.body)
+                ZStack(alignment: .topLeading) {
+                    if text.isEmpty {
+                        Text(placeholder(pane))
+                            .font(.body)
+                            .foregroundStyle(.secondary)
+                            .padding(.top, 8)
+                            .padding(.leading, 5)
+                            .allowsHitTesting(false)
+                    }
+                    TextEditor(text: $text)
+                        .font(.body)
+                        .frame(minHeight: 28, maxHeight: 110)
+                        .scrollContentBackgroundHidden()
+                }
                     .textInputAutocapitalization(pane.agent == nil ? .never : .sentences)
                     .autocorrectionDisabled(pane.agent == nil)
                     .focused($focused)
@@ -232,7 +243,7 @@ struct TerminalPage: View {
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
                     .frame(minHeight: 44)
-                    .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 22))
+                    .glassEffect(.regular.interactive(), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                     .accessibilityIdentifier("draft")
                 Button(action: submit) {
                     Image(systemName: "arrow.up")
@@ -249,7 +260,7 @@ struct TerminalPage: View {
                 .accessibilityIdentifier("sendReply")
                 .accessibilityLabel("Send")
             }
-            .animation(.snappy, value: focused)
+            .animation(.easeOut, value: focused)
         }
         .padding(.horizontal, 12)
         .padding(.top, 6)

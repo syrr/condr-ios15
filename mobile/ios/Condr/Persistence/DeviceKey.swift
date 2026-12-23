@@ -15,7 +15,7 @@ enum DeviceKey {
 
     private static let query: [String: Any] = [
         kSecClass as String: kSecClassGenericPassword,
-        kSecAttrService as String: "dev.condr.companion",
+        kSecAttrService as String: "dev.condr.companion.ios15",
         kSecAttrAccount as String: "device-key",
     ]
 

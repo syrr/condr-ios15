@@ -11,7 +11,7 @@ nonisolated enum PairingLookup {
         send: Send = { try await URLSession.shared.data(for: $0) }
     ) async throws -> String {
         guard let base = URL(string: cloud) else { preconditionFailure("Bad Condr Cloud URL") }
-        var request = URLRequest(url: base.appending(path: "api/pairing/\(slot)"))
+        var request = URLRequest(url: base.appendingPathComponent("api/pairing/\(slot)"))
         request.timeoutInterval = 15
         request.setValue("1", forHTTPHeaderField: "API-Version")
         let reply: Reply

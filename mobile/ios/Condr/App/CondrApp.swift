@@ -1,7 +1,6 @@
 import CondrKit
 import Network
 import SwiftUI
-import Synchronization
 import UserNotifications
 
 @main
@@ -13,12 +12,12 @@ struct CondrApp: App {
             switch delegate.stores {
             case .success(let stores):
                 Root()
-                    .environment(stores.session)
-                    .environment(stores.router)
-                    .environment(stores.preferences)
-                    .environment(stores.lock)
-                    .environment(stores.alerts)
-                    .environment(stores.push)
+                    .environmentObject(stores.session)
+                    .environmentObject(stores.router)
+                    .environmentObject(stores.preferences)
+                    .environmentObject(stores.lock)
+                    .environmentObject(stores.alerts)
+                    .environment(\.push, stores.push)
             case .failure(let error):
                 StartupFailure(message: error.localizedDescription)
             }
@@ -210,11 +209,11 @@ struct StartupFailure: View {
 }
 
 struct Root: View {
-    @Environment(Session.self) private var session
-    @Environment(Router.self) private var router
-    @Environment(AppLock.self) private var lock
-    @Environment(Alerts.self) private var alerts
-    @Environment(Push.self) private var push: Push?
+    @EnvironmentObject private var session: Session
+    @EnvironmentObject private var router: Router
+    @EnvironmentObject private var lock: AppLock
+    @EnvironmentObject private var alerts: Alerts
+    @Environment(\.push) private var push: Push?
     @Environment(\.scenePhase) private var phase
     @State private var curtain = Curtain()
     @State private var network = NetworkMonitor()
@@ -222,7 +221,6 @@ struct Root: View {
     @State private var onboarding: Bool?
 
     var body: some View {
-        @Bindable var router = router
         let onboarding = onboarding ?? !session.paired
         ZStack {
             if onboarding {
@@ -233,7 +231,7 @@ struct Root: View {
                     .transition(.opacity.combined(with: .scale(scale: 1.04)))
             }
         }
-        .animation(.smooth(duration: 0.6), value: onboarding)
+        .animation(.easeInOut(duration: 0.6), value: onboarding)
         .onChange(of: session.paired, initial: true) { _, paired in
             // Settled at the first look, so pairing from the welcome does not swap the
             // welcome for the tabs before its last step is shown.
@@ -313,7 +311,7 @@ struct Root: View {
 
     private func raiseCurtain() {
         if lock.locked {
-            curtain.show(.lock) { AnyView(LockView().environment(lock)) }
+            curtain.show(.lock) { AnyView(LockView().environmentObject(lock)) }
         } else {
             curtain.hide()
         }

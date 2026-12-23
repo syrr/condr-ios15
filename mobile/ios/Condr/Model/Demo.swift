@@ -1,6 +1,5 @@
 import CondrKit
 import Foundation
-import Synchronization
 
 /// What `-scene <name>` opens, for design review and the UI tests: a world that holds
 /// still, drawn by the same views as the real one.

@@ -4,16 +4,15 @@ import SwiftUI
 /// Every paired Device and, inside one, its Workspaces and Panes (ADR 0041). Nothing here
 /// changes Session structure: the phone opens Panes, it never creates or closes them.
 struct DevicesView: View {
-    @Environment(Session.self) private var session
-    @Environment(Router.self) private var router
+    @EnvironmentObject private var session: Session
+    @EnvironmentObject private var router: Router
 
     var body: some View {
-        @Bindable var router = router
         NavigationStack(path: $router.devicesPath) {
             List {
                 Section {
                     ForEach(session.devices) { device in
-                        NavigationLink(value: DeviceRoute.device(device.address)) {
+                        NavigationLink(value: DeviceRoute.device(device.address), chevron: true) {
                             DeviceRow(device: device)
                         }
                     }
@@ -43,7 +42,7 @@ struct DevicesView: View {
 struct DeviceTile: View {
     let device: DeviceView
     var side: CGFloat = 44
-    @Environment(Session.self) private var session
+    @EnvironmentObject private var session: Session
 
     var body: some View {
         let statuses = session.agents(of: device).map(\.agent.status).byUrgency()
@@ -77,7 +76,7 @@ struct DeviceTile: View {
 /// A computer: its score as the tile, its name, and its Agents in words.
 struct DeviceRow: View {
     let device: DeviceView
-    @Environment(Session.self) private var session
+    @EnvironmentObject private var session: Session
 
     var body: some View {
         HStack(spacing: 14) {
@@ -110,8 +109,8 @@ struct DeviceRow: View {
 
 struct DeviceScreen: View {
     let address: String
-    @Environment(Session.self) private var session
-    @Environment(Router.self) private var router
+    @EnvironmentObject private var session: Session
+    @EnvironmentObject private var router: Router
     @State private var forgetting = false
     @State private var renaming = false
     @State private var newLabel = ""
@@ -128,7 +127,7 @@ struct DeviceScreen: View {
             }
             .navigationTitle(device.label)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Menu {
                         Button("Rename…", systemImage: "pencil") {
                             newLabel = device.label
@@ -199,7 +198,8 @@ struct DeviceScreen: View {
                 Section {
                     ForEach(workspace.panes) { pane in
                         NavigationLink(
-                            value: DeviceRoute.pane(PaneRef(address: device.address, pane: pane.id))
+                            value: DeviceRoute.pane(PaneRef(address: device.address, pane: pane.id)),
+                            chevron: true
                         ) {
                             PaneRow(pane: pane)
                         }

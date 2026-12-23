@@ -1,6 +1,5 @@
 import CondrKit
 import Foundation
-import Synchronization
 
 @testable import Condr
 

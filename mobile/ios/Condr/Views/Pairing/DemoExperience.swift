@@ -22,17 +22,21 @@ struct DemoExperience: View {
                             .padding(.bottom, 86)
                         }
                     }
-                    .environment(stores.session)
-                    .environment(stores.router)
-                    .environment(stores.preferences)
-                    .environment(stores.lock)
-                    .environment(stores.alerts)
+                    .environmentObject(stores.session)
+                    .environmentObject(stores.router)
+                    .environmentObject(stores.preferences)
+                    .environmentObject(stores.lock)
+                    .environmentObject(stores.alerts)
                     // Pairing always happens in the real app, never against sample Devices.
-                    .onChange(of: stores.router.pairingAnother) { _, pairing in
-                        if pairing { dismiss() }
+                    .onReceive(stores.router.objectWillChange) { _ in
+                        DispatchQueue.main.async {
+                            if stores.router.pairingAnother { dismiss() }
+                        }
                     }
-                    .onChange(of: stores.session.paired) { _, paired in
-                        if !paired { dismiss() }
+                    .onReceive(stores.session.objectWillChange) { _ in
+                        DispatchQueue.main.async {
+                            if !stores.session.paired { dismiss() }
+                        }
                     }
             } else {
                 ProgressView()

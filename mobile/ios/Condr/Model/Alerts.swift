@@ -1,6 +1,6 @@
 import CondrKit
+import Combine
 import Foundation
-import Observation
 
 /// An Agent elsewhere started to need you or finished, while you look at something else.
 struct Banner: Identifiable, Equatable {
@@ -17,15 +17,14 @@ struct Banner: Identifiable, Equatable {
 
 /// What the app says over its screens: one banner, one error to read, copy and dismiss
 /// (ADR 0020), and a passing notice such as "Copied to clipboard".
-@Observable
 @MainActor
-final class Alerts {
+final class Alerts: ObservableObject {
     static let bannerLifetime: Duration = .seconds(6)
     static let noticeLifetime: Duration = .seconds(2)
 
-    private(set) var banner: Banner?
-    private(set) var error: String?
-    private(set) var notice: String?
+    @Published private(set) var banner: Banner?
+    @Published private(set) var error: String?
+    @Published private(set) var notice: String?
     /// How long a banner and a notice stay unless dismissed; none keeps them, as a demo
     /// scene's do.
     private let bannerLifetime: Duration?

@@ -1,3 +1,12 @@
+> **Unofficial iOS 15 fallback.** This fork (`syrr/condr-ios15`, branch `ios15-fallback`)
+> backports the iOS Companion app from iOS 26 to **iOS 15.0** and ships it as a
+> TrollStore IPA, for devices that cannot run the official TestFlight build. It is not
+> affiliated with or supported by the Condr project. The desktop/server code is
+> upstream's, unchanged in behaviour; only `mobile/ios`, the mobile build script and
+> this banner differ. See [docs/ios15-fallback.md](docs/ios15-fallback.md) for the
+> downgrade list, known degradations and rebase notes. Upstream:
+> [condrdev/condr](https://github.com/condrdev/condr).
+
 # Condr
 
 <p align="center">

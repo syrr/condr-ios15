@@ -1,0 +1,139 @@
+name: iOS 15 Fallback Build
+
+# Unofficial iOS 15 fallback (docs/ios15-fallback.md): builds the Companion for
+# iOS 15.0 and packages an ad-hoc signed IPA for TrollStore. Upstream's companion.yml
+# (TestFlight, iOS 26) is untouched and never runs on this branch.
+
+on:
+  push:
+    branches: [ios15-fallback]
+    paths:
+      - 'mobile/**'
+      - 'crates/**'
+      - 'proto/**'
+      - 'script/build-mobile.sh'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - '.github/workflows/ios15-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios15-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CONDR_MOBILE_PROFILE: release
+  # A stand-in team prefix for the ad-hoc signature's application-identifier and
+  # keychain group; TrollStore preserves the entitlements as signed.
+  TEAM_ID: ABCDE12345
+  BUNDLE_ID: dev.condr.companion.ios15
+
+jobs:
+  build:
+    name: Build iOS 15 TrollStore IPA
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: xcodebuild -version
+      - run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ios15
+      # SwiftPM resolves the library's xcframework before Xcode's pre-build phase runs.
+      - run: script/build-mobile.sh ios
+      - uses: jdx/mise-action@v5
+        with:
+          install: false
+      - name: Generate the app's project
+        working-directory: mobile/ios
+        run: mise exec xcodegen@2.46.0 -- xcodegen generate
+      - name: Archive unsigned Release build
+        working-directory: mobile/ios
+        run: |
+          xcodebuild archive \
+            -project Condr.xcodeproj \
+            -scheme Condr \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Condr.xcarchive" \
+            -skipPackagePluginValidation -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            AD_HOC_CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY=""
+      - name: Ad-hoc sign for TrollStore
+        run: |
+          set -euo pipefail
+          APP="$RUNNER_TEMP/Condr.xcarchive/Products/Applications/Condr.app"
+          APP_ID="$TEAM_ID.$BUNDLE_ID"
+          cat > "$RUNNER_TEMP/Condr.entitlements" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>application-identifier</key>
+            <string>$APP_ID</string>
+            <key>com.apple.developer.team-identifier</key>
+            <string>$TEAM_ID</string>
+            <key>keychain-access-groups</key>
+            <array>
+              <string>$APP_ID</string>
+            </array>
+            <key>com.apple.security.application-groups</key>
+            <array>
+              <string>group.$BUNDLE_ID</string>
+            </array>
+            <key>aps-environment</key>
+            <string>development</string>
+            <key>get-task-allow</key>
+            <false/>
+          </dict>
+          </plist>
+          EOF
+          if [ -d "$APP/Frameworks" ]; then
+            for framework in "$APP"/Frameworks/*.framework; do
+              [ -e "$framework" ] || continue
+              codesign --force --sign - --timestamp=none "$framework"
+            done
+          fi
+          codesign --force --sign - --timestamp=none \
+            --generate-entitlement-der \
+            --entitlements "$RUNNER_TEMP/Condr.entitlements" \
+            "$APP"
+          codesign --verify --verbose=2 "$APP"
+      - name: Verify iOS 15 minimum
+        run: |
+          set -euo pipefail
+          APP="$RUNNER_TEMP/Condr.xcarchive/Products/Applications/Condr.app"
+          echo "MinimumOSVersion: $(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")"
+          echo "Bundle: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")"
+          otool -l "$APP/Condr" | grep -A3 LC_BUILD_VERSION
+          test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")" = "15.0"
+          otool -l "$APP/Condr" | grep -q "minos 15.0"
+          echo "== entitlements"
+          codesign -d --entitlements :- "$APP" 2>/dev/null || true
+      - name: Package IPA
+        run: |
+          set -euo pipefail
+          VERSION=$(sed -n 's/^MARKETING_VERSION *= *//p' mobile/version.xcconfig)
+          IPA="condr-companion-$VERSION-ios15.ipa"
+          echo "IPA=$IPA" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/package/Payload"
+          cp -R "$RUNNER_TEMP/Condr.xcarchive/Products/Applications/Condr.app" \
+            "$RUNNER_TEMP/package/Payload/Condr.app"
+          (cd "$RUNNER_TEMP/package" && /usr/bin/zip -qry "$RUNNER_TEMP/$IPA" Payload)
+          ls -lh "$RUNNER_TEMP/$IPA"
+          shasum -a 256 "$RUNNER_TEMP/$IPA"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: condr-ios15-ipa
+          path: ${{ runner.temp }}/condr-companion-*-ios15.ipa
+          if-no-files-found: error
+          retention-days: 14

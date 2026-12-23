@@ -2,19 +2,17 @@ import CondrKit
 import SwiftUI
 
 struct SettingsView: View {
-    @Environment(Session.self) private var session
-    @Environment(Router.self) private var router
-    @Environment(Preferences.self) private var preferences
-    @Environment(AppLock.self) private var lock
+    @EnvironmentObject private var session: Session
+    @EnvironmentObject private var router: Router
+    @EnvironmentObject private var preferences: Preferences
+    @EnvironmentObject private var lock: AppLock
     @State private var screenWidth: CGFloat = 402
 
     var body: some View {
-        @Bindable var router = router
-        @Bindable var preferences = preferences
         NavigationStack(path: $router.settingsPath) {
             Form {
                 Section {
-                    NavigationLink(value: SettingsRoute.phoneName) {
+                    NavigationLink(value: SettingsRoute.phoneName, chevron: true) {
                         HStack(spacing: 14) {
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
                                 .fill(.fill.tertiary)
@@ -155,7 +153,7 @@ struct SettingsView: View {
             .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
-                Color(hex: Palette.background), in: .rect(cornerRadius: 12, style: .continuous))
+                Color(hex: Palette.background), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             Text("About \(columns) columns in portrait")
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -172,8 +170,8 @@ extension Bundle {
 
 /// This phone's name, as each computer's Pair device page lists it (ADR 0040).
 struct PhoneName: View {
-    @Environment(Preferences.self) private var preferences
-    @Environment(Session.self) private var session
+    @EnvironmentObject private var preferences: Preferences
+    @EnvironmentObject private var session: Session
     @Environment(\.dismiss) private var dismiss
     @State private var draft = ""
     @FocusState private var focused: Bool
@@ -241,7 +239,7 @@ struct LostPhone: View {
             Text("\(number)")
                 .font(.subheadline.weight(.bold).monospacedDigit())
                 .frame(width: 24, height: 24)
-                .background(.fill.tertiary, in: .circle)
+                .background(.fill.tertiary, in: Circle())
             Text(text)
                 .font(.body)
                 .fixedSize(horizontal: false, vertical: true)

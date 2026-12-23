@@ -5,7 +5,7 @@ name: Condr
 options:
   bundleIdPrefix: dev.condr
   deploymentTarget:
-    iOS: "26.0"
+    iOS: "15.0"
   xcodeVersion: "26.0"
   developmentLanguage: en
   createIntermediateGroups: true
@@ -21,11 +21,9 @@ settings:
     SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
     SWIFT_APPROACHABLE_CONCURRENCY: YES
     SWIFT_STRICT_CONCURRENCY: complete
-    DEVELOPMENT_TEAM: XN79X9928S
-    CODE_SIGN_STYLE: Automatic
-    ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: YES
-    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
-    SWIFT_EMIT_LOC_STRINGS: YES
+    # iOS 15 fallback: no team, ad-hoc signed for TrollStore in CI.
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Manual
     # The pre-build script runs cargo, which writes outside the project.
     ENABLE_USER_SCRIPT_SANDBOXING: NO
 
@@ -58,14 +56,14 @@ targets:
       - sdk: libresolv.tbd
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.condr.companion
+        PRODUCT_BUNDLE_IDENTIFIER: dev.condr.companion.ios15
         # iPhone only; at the project level XcodeGen's iOS target preset overrides it with "1,2".
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         # Merged into the generated plist: the export-compliance answer, which has no
         # INFOPLIST_KEY_ setting, so App Store Connect stops asking it for every build.
         INFOPLIST_FILE: Condr/Info.plist
-        INFOPLIST_KEY_CFBundleDisplayName: Condr
+        INFOPLIST_KEY_CFBundleDisplayName: Condr15
         INFOPLIST_KEY_NSCameraUsageDescription: Condr scans the pairing code your computer shows.
         INFOPLIST_KEY_NSFaceIDUsageDescription: Condr locks with Face ID so only you can reach your computers.
         INFOPLIST_KEY_NSLocalNetworkUsageDescription: On the same Wi-Fi, Condr connects to your computer directly, faster and without the relay.
@@ -81,10 +79,10 @@ targets:
       properties:
         # The Device key's Keychain item (ADR 0040).
         keychain-access-groups:
-          - $(AppIdentifierPrefix)dev.condr.companion
+          - $(AppIdentifierPrefix)dev.condr.companion.ios15
         # The paired-device list, beside the key (ADR 0040).
         com.apple.security.application-groups:
-          - group.dev.condr.companion
+          - group.dev.condr.companion.ios15
         # Pushes through Condr Cloud (ADR 0047). An App Store export signs it as production.
         aps-environment: development
     preBuildScripts:
@@ -113,7 +111,7 @@ targets:
       - package: SwiftTerm
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.condr.companion.tests
+        PRODUCT_BUNDLE_IDENTIFIER: dev.condr.companion.ios15.tests
         GENERATE_INFOPLIST_FILE: YES
 
   CondrUITests:
@@ -126,7 +124,7 @@ targets:
       - target: Condr
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.condr.companion.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: dev.condr.companion.ios15.uitests
         GENERATE_INFOPLIST_FILE: YES
         # XCTest's classes predate actors; the UI tests drive the app from outside anyway.
         SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated

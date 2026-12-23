@@ -29,20 +29,20 @@ nonisolated extension NeedsYouItem: @retroactive Identifiable {
 extension AgentView {
     /// The mark from `assets/agents` for the Agent's kind, or none for a kind this build
     /// has no mark for.
-    var mark: ImageResource? { AgentMarks.resource(for: kind) }
+    var mark: String? { AgentMarks.resource(for: kind) }
 }
 
 enum AgentMarks {
-    private static let marks: [String: ImageResource] = [
-        "antigravity": .agentAntigravity, "claude": .agentClaude, "codebuddy": .agentCodebuddy,
-        "codex": .agentCodex,
-        "copilot": .agentCopilot, "cursor": .agentCursor, "grok": .agentGrok,
-        "kilo": .agentKilo, "kimi": .agentKimi, "minimax": .agentMinimax, "omp": .agentOmp,
-        "opencode": .agentOpencode, "pi": .agentPi,
-        "goose": .agentGoose, "qwen": .agentQwen, "vibe": .agentVibe,
+    private static let marks: [String: String] = [
+        "antigravity": "agent-antigravity", "claude": "agent-claude", "codebuddy": "agent-codebuddy",
+        "codex": "agent-codex",
+        "copilot": "agent-copilot", "cursor": "agent-cursor", "grok": "agent-grok",
+        "kilo": "agent-kilo", "kimi": "agent-kimi", "minimax": "agent-minimax", "omp": "agent-omp",
+        "opencode": "agent-opencode", "pi": "agent-pi",
+        "goose": "agent-goose", "qwen": "agent-qwen", "vibe": "agent-vibe",
     ]
 
-    static func resource(for kind: String?) -> ImageResource? {
+    static func resource(for kind: String?) -> String? {
         kind.flatMap { marks[$0] }
     }
 }

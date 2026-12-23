@@ -1,6 +1,5 @@
+import Combine
 import CondrKit
-import Observation
-import Synchronization
 import UIKit
 
 /// A Pane on a Device, as the lists and routes name one.
@@ -23,16 +22,15 @@ struct AgentItem: Identifiable {
 /// What the library tells the app: the paired Devices, their Workspaces and Agents, the
 /// "Needs you" list, and the screen of the one Pane on display (ADR 0039, ADR 0041). It
 /// re-reads what `changed` names and turns what it saw change into banners.
-@Observable
 @MainActor
-final class Session {
-    private(set) var devices: [DeviceView] = []
-    private(set) var workspaces: [String: [WorkspaceView]] = [:]
-    private(set) var needsYou: [NeedsYouItem] = []
+final class Session: ObservableObject {
+    @Published private(set) var devices: [DeviceView] = []
+    @Published private(set) var workspaces: [String: [WorkspaceView]] = [:]
+    @Published private(set) var needsYou: [NeedsYouItem] = []
     /// The Pane on screen: the one the phone watches and sizes (ADR 0041).
-    private(set) var shown: PaneRef?
+    @Published private(set) var shown: PaneRef?
     /// The shown Pane's screen, once its first full frame arrived.
-    private(set) var screen: TerminalScreen?
+    @Published private(set) var screen: TerminalScreen?
     /// This phone's key, as a Device's Pair device page shows it.
     let fingerprint: String
 

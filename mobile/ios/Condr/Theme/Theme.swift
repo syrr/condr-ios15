@@ -129,7 +129,7 @@ struct Bars: View {
                         } else {
                             shape.fill(
                                 status == .idle || status == .unknown
-                                    ? AnyShapeStyle(.tertiary) : AnyShapeStyle(status.tint.gradient)
+                                    ? AnyShapeStyle(Color.secondary.opacity(0.35)) : AnyShapeStyle(status.tint)
                             )
                         }
                     }
@@ -149,7 +149,7 @@ struct Bars: View {
                                 .transition(.opacity)
                         }
                     }
-                    .animation(.snappy(duration: 0.15), value: highlight.map { $0 == index })
+                    .animation(.easeOut(duration: 0.15), value: highlight.map { $0 == index })
                 }
             }
             .frame(height: tall, alignment: .bottom)

@@ -1,6 +1,6 @@
+import Combine
 import Foundation
 import LocalAuthentication
-import Observation
 
 /// Who confirms it is the owner: Face ID, a fingerprint or the device passcode.
 protocol Authenticator: Sendable {
@@ -45,16 +45,15 @@ struct DeviceAuthenticator: Authenticator {
 /// when it comes back after more than five minutes away. It is off until the owner turns it
 /// on, and turning it off again asks them first; before anything is paired there is nothing
 /// to protect.
-@Observable
 @MainActor
-final class AppLock {
+final class AppLock: ObservableObject {
     static let grace: TimeInterval = 300
     private static let enabledKey = "lock.enabled"
 
-    private(set) var locked: Bool
-    private(set) var authenticating = false
+    @Published private(set) var locked: Bool
+    @Published private(set) var authenticating = false
     /// Whether the lock is on; it is not until the owner turns it on.
-    private(set) var enabled: Bool
+    @Published private(set) var enabled: Bool
     private var leftAt: Date?
     private let authenticator: any Authenticator
     private let defaults: UserDefaults

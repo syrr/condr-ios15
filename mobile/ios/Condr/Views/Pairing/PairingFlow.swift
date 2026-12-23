@@ -11,8 +11,8 @@ struct PairingFlow: View {
     var firstLaunch: Bool
     /// The flow ended: paired, or cancelled when it was a sheet.
     let finished: () -> Void
-    @Environment(Session.self) private var session
-    @Environment(Preferences.self) private var preferences
+    @EnvironmentObject private var session: Session
+    @EnvironmentObject private var preferences: Preferences
     @State private var path: [Step] = []
     @State private var link = ""
     @State private var name = ""
@@ -150,7 +150,7 @@ struct Welcome: View {
         }
         .foregroundStyle(Color.paper)
         .padding(.horizontal, 28)
-        .safeAreaBar(edge: .bottom) {
+        .safeAreaInset(edge: .bottom) {
             // The steps' footer, so the button sits where theirs do.
             StepFooter {
                 Button(action: next) {
@@ -176,11 +176,11 @@ struct Welcome: View {
                 return
             }
             try? await Task.sleep(for: .milliseconds(300))
-            withAnimation(.spring(duration: 0.9, bounce: 0.35)) { stage = 1 }
+            withAnimation(.spring(response: 0.9, dampingFraction: 0.8)) { stage = 1 }
             try? await Task.sleep(for: .milliseconds(500))
-            withAnimation(.smooth(duration: 0.9)) { stage = 2 }
+            withAnimation(.easeInOut(duration: 0.9)) { stage = 2 }
             try? await Task.sleep(for: .milliseconds(400))
-            withAnimation(.smooth(duration: 0.8)) { stage = 3 }
+            withAnimation(.easeInOut(duration: 0.8)) { stage = 3 }
         }
     }
 }
@@ -250,7 +250,7 @@ struct WelcomeStage: View {
                                 .fill(
                                     current == .idle
                                         ? AnyShapeStyle(Color.paper.opacity(0.14))
-                                        : AnyShapeStyle(current.tint.gradient)
+                                        : AnyShapeStyle(current.tint)
                                 )
                                 .frame(width: width, height: h)
                                 .position(
@@ -277,7 +277,7 @@ struct WelcomeStage: View {
                 }
                 .padding(.horizontal, 13)
                 .padding(.vertical, 9)
-                .glassEffect(.regular, in: .capsule)
+                .glassEffect(.regular, in: Capsule())
                 .fixedSize()
                 .position(x: min(max(x, 104), proxy.size.width - 104), y: baseline - h - 28)
                 .transition(.scale(scale: 0.6, anchor: .bottom).combined(with: .opacity))
@@ -290,9 +290,9 @@ struct WelcomeStage: View {
             var next = 0
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(0.7))
-                withAnimation(.spring(duration: 0.7, bounce: 0.3)) { cue = next }
+                withAnimation(.spring(response: 0.7, dampingFraction: 0.8)) { cue = next }
                 try? await Task.sleep(for: .seconds(2.8))
-                withAnimation(.smooth(duration: 0.6)) { cue = nil }
+                withAnimation(.easeInOut(duration: 0.6)) { cue = nil }
                 next = (next + 1) % stories.count
             }
         }
@@ -324,7 +324,7 @@ struct InviteStep: View {
             .padding(.top, 8)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .safeAreaBar(edge: .bottom) {
+        .safeAreaInset(edge: .bottom) {
             VStack(spacing: 0) {
                 // Without a camera the code is the way in, not the alternative. A demo scene
                 // shows the step as a phone with a camera would.
@@ -352,7 +352,7 @@ struct InviteStep: View {
                         .foregroundStyle(.secondary)
                         .font(.footnote)
                         .frame(maxWidth: .infinity, minHeight: 44)
-                        .contentShape(.rect)
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .padding(.horizontal, 24)
@@ -378,7 +378,7 @@ struct InviteStep: View {
             Text("\(number)")
                 .font(.footnote.weight(.bold).monospacedDigit())
                 .frame(width: 24, height: 24)
-                .background(.fill.secondary, in: .circle)
+                .background(.fill.secondary, in: Circle())
             text.font(.body)
         }
     }
@@ -444,7 +444,7 @@ struct InviteIllustration: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .background(
                                 item == "Pair device" ? Color.white.opacity(0.1) : .clear,
-                                in: .rect(cornerRadius: 6, style: .continuous))
+                                in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                     }
                     Spacer()
                 }
@@ -478,7 +478,7 @@ struct InviteIllustration: View {
                             QRCode(text: DemoWorld.jpdev + ".f3a91c0d")
                                 .frame(width: 50, height: 50)
                                 .padding(4)
-                                .background(.white, in: .rect(cornerRadius: 6, style: .continuous))
+                                .background(.white, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                             Text("Peer-to-peer link")
                                 .font(.system(size: 6.5))
                                 .foregroundStyle(.white.opacity(0.5))
@@ -502,7 +502,7 @@ struct InviteIllustration: View {
             .frame(height: 170)
         }
         .foregroundStyle(.white)
-        .background(Self.window, in: .rect(cornerRadius: 16, style: .continuous))
+        .background(Self.window, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(
                 .white.opacity(0.1), lineWidth: 1)
@@ -523,7 +523,7 @@ extension InviteIllustration {
             Text("\(number)")
                 .font(.system(size: 6.5, weight: .bold).monospacedDigit())
                 .frame(width: 11, height: 11)
-                .background(.white.opacity(0.12), in: .circle)
+                .background(.white.opacity(0.12), in: Circle())
             content()
         }
     }
@@ -559,7 +559,7 @@ struct QRCode: View {
 /// under its field.
 struct EnterCode: View {
     let done: (String) -> Void
-    @Environment(Session.self) private var session
+    @EnvironmentObject private var session: Session
     @State private var code = ""
     @State private var link = ""
     @State private var pastingLink = false
@@ -589,12 +589,12 @@ struct EnterCode: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             VStack(alignment: .leading, spacing: 10) {
                 if pastingLink {
                     Text("Paste the link from your computer.")
                         .foregroundStyle(.secondary)
-                    field("p2p:// or tcp://", text: $link, axis: .vertical)
+                    field("p2p:// or tcp://", text: $link)
                         .focused($focus, equals: .link)
                         .accessibilityIdentifier("pairingLink")
                         .onChange(of: link) { withAnimation { problem = nil } }
@@ -644,6 +644,7 @@ struct EnterCode: View {
             .onAppear { focus = .code }
             .onDisappear { redeeming?.cancel() }
         }
+        .navigationViewStyle(.stack)
         .presentationDetents([.medium, .large])
     }
 
@@ -656,16 +657,14 @@ struct EnterCode: View {
         focus = link ? .link : .code
     }
 
-    private func field(_ prompt: String, text: Binding<String>, axis: Axis = .horizontal)
-        -> some View
-    {
-        TextField(prompt, text: text, axis: axis)
+    private func field(_ prompt: String, text: Binding<String>) -> some View {
+        TextField(prompt, text: text)
             .font(.body.monospaced())
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
             .padding(14)
             .background(
-                Color(.secondarySystemBackground), in: .rect(cornerRadius: 14, style: .continuous))
+                Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     private func submit() {
@@ -841,7 +840,7 @@ struct ScanStep: View {
                             .font(.subheadline.weight(.semibold))
                             .padding(.horizontal, 18)
                             .padding(.vertical, 12)
-                            .glassEffect(.regular, in: .capsule)
+                            .glassEffect(.regular, in: Capsule())
                             .padding(.bottom, 24)
                     }
                     .environment(\.colorScheme, .dark)
@@ -891,7 +890,7 @@ nonisolated struct Reticle: Shape {
 struct NameStep: View {
     @Binding var name: String
     let next: () -> Void
-    @Environment(Session.self) private var session
+    @EnvironmentObject private var session: Session
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -916,13 +915,13 @@ struct NameStep: View {
             .padding(.horizontal, 18)
             .frame(minHeight: 60)
             .background(
-                Color(.secondarySystemBackground), in: .rect(cornerRadius: 18, style: .continuous))
+                Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             PairedPreview(name: trimmed.isEmpty ? "iPhone" : trimmed, key: session.fingerprint)
             Spacer()
         }
         .padding(.horizontal, 24)
         .padding(.top, 8)
-        .safeAreaBar(edge: .bottom) {
+        .safeAreaInset(edge: .bottom) {
             StepFooter {
                 PrimaryButton("Continue", action: next)
                     .disabled(trimmed.isEmpty)
@@ -952,12 +951,12 @@ struct PairedPreview: View {
                     .font(.system(size: 18, weight: .light))
                     .frame(width: 30, height: 30)
                     .background(
-                        .white.opacity(0.08), in: .rect(cornerRadius: 7, style: .continuous))
+                        .white.opacity(0.08), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name)
                         .font(.system(size: 13, weight: .semibold))
                         .contentTransition(.interpolate)
-                        .animation(.snappy, value: name)
+                        .animation(.easeOut, value: name)
                     HStack(spacing: 5) {
                         Circle()
                             .fill(Color(hex: Palette.green))
@@ -975,7 +974,7 @@ struct PairedPreview: View {
         }
         .foregroundStyle(.white)
         .padding(14)
-        .background(Color(hex: 0x16181c), in: .rect(cornerRadius: 14, style: .continuous))
+        .background(Color(hex: 0x16181c), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(
                 .white.opacity(0.1), lineWidth: 1)
@@ -1022,7 +1021,7 @@ struct Nearby: View {
                 Image(systemName: "wifi")
                     .font(.system(size: 26, weight: .semibold))
                     .frame(width: 64, height: 64)
-                    .background(Color(.systemBackground), in: .circle)
+                    .background(Color(.systemBackground), in: Circle())
                     .overlay { Circle().strokeBorder(Color.primary.opacity(0.12)) }
                 HStack {
                     device("iphone")
@@ -1041,7 +1040,7 @@ struct Nearby: View {
             .font(.system(size: 42, weight: .light))
             .symbolRenderingMode(.hierarchical)
             .frame(width: 92, height: 92)
-            .background(Color(.systemBackground), in: .circle)
+            .background(Color(.systemBackground), in: Circle())
     }
 }
 
@@ -1058,7 +1057,7 @@ struct Rising: View {
                     RoundedRectangle(cornerRadius: 5, style: .continuous)
                         .fill(
                             status == .idle || status == .unknown
-                                ? AnyShapeStyle(.tertiary) : AnyShapeStyle(status.tint.gradient)
+                                ? AnyShapeStyle(Color.secondary.opacity(0.35)) : AnyShapeStyle(status.tint)
                         )
                         .frame(
                             width: 24,
@@ -1079,16 +1078,15 @@ struct Rising: View {
 /// One handshake with a computer (ADR 0040): started by the flow, watched by the last step,
 /// tried again on request. The phone's name goes to the library first, so the Server records
 /// it; a success keeps the name as the phone's.
-@Observable
 @MainActor
-final class Pairing {
+final class Pairing: ObservableObject {
     enum Phase: Equatable {
         case pairing
         case paired(SavedDevice)
         case failed(String)
     }
 
-    private(set) var phase = Phase.pairing
+    @Published private(set) var phase = Phase.pairing
     private let session: Session
     private let preferences: Preferences
     private let link: String
@@ -1120,7 +1118,7 @@ final class Pairing {
             do {
                 let device = try await session.pair(link: link, phoneName: name)
                 preferences.phoneName = name
-                withAnimation(.spring(duration: 0.6, bounce: 0.25)) { phase = .paired(device) }
+                withAnimation(.spring(response: 0.6, dampingFraction: 0.8)) { phase = .paired(device) }
             } catch {
                 let message = (error as? MobileError)?.message ?? error.localizedDescription
                 withAnimation { phase = .failed(message) }
@@ -1145,11 +1143,11 @@ struct ConnectingDestination: View {
 
 /// The handshake with the computer, then its score and Agents arriving.
 struct ConnectingStep: View {
-    let pairing: Pairing
+    @ObservedObject var pairing: Pairing
     let firstLaunch: Bool
     let finish: () -> Void
     let back: () -> Void
-    @Environment(Session.self) private var session
+    @EnvironmentObject private var session: Session
     @State private var shown = 0
     @State private var rose = 0
 
@@ -1213,7 +1211,7 @@ struct ConnectingStep: View {
                 }
                 .background(
                     Color(.secondarySystemBackground),
-                    in: .rect(cornerRadius: 22, style: .continuous)
+                    in: RoundedRectangle(cornerRadius: 22, style: .continuous)
                 )
                 .padding(.top, 32)
             }
@@ -1223,7 +1221,7 @@ struct ConnectingStep: View {
         .padding(.horizontal, 28)
         .frame(maxWidth: .infinity)
         .navigationBarBackButtonHidden()
-        .safeAreaBar(edge: .bottom) {
+        .safeAreaInset(edge: .bottom) {
             switch pairing.phase {
             case .paired:
                 StepFooter {
@@ -1249,11 +1247,11 @@ struct ConnectingStep: View {
             guard paired != nil else { return }
             for index in rose..<found.count {
                 try? await Task.sleep(for: .milliseconds(index == 0 ? 250 : 110))
-                withAnimation(.spring(duration: 0.55, bounce: 0.35)) { rose = index + 1 }
+                withAnimation(.spring(response: 0.55, dampingFraction: 0.8)) { rose = index + 1 }
             }
             for index in shown..<found.count {
                 try? await Task.sleep(for: .milliseconds(index == 0 ? 300 : 140))
-                withAnimation(.spring(duration: 0.5, bounce: 0.3)) { shown = index + 1 }
+                withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { shown = index + 1 }
             }
         }
     }

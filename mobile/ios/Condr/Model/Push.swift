@@ -1,6 +1,6 @@
 import CondrKit
+import Combine
 import Foundation
-import Observation
 import UserNotifications
 
 /// This phone's registration with Condr Cloud, and the one `push` flag every `Hello` says
@@ -9,9 +9,8 @@ import UserNotifications
 /// permission or the last Device removes a registration once made. A phone that never
 /// registered, having declined or never paired, sends nothing. A request that fails waits
 /// for the next of those; requests go out one at a time, in the order they were made.
-@Observable
 @MainActor
-final class Push {
+final class Push: ObservableObject {
     typealias Send = (URLRequest) async throws -> (Data, URLResponse)
 
     /// The APNs environment the build's signing gives its token.
@@ -26,7 +25,7 @@ final class Push {
     private static let registeredKey = "push.registered"
 
     /// What every `Hello` says, kept for the next launch's first connections.
-    private(set) var on: Bool
+    @Published private(set) var on: Bool
 
     private let client: any CompanionProtocol
     private let cloud: String
@@ -141,7 +140,7 @@ final class Push {
         body: Registration? = nil
     ) -> URLRequest {
         guard let base = URL(string: cloud) else { preconditionFailure("Bad Condr Cloud URL") }
-        var request = URLRequest(url: base.appending(path: "api/push/device"))
+        var request = URLRequest(url: base.appendingPathComponent("api/push/device"))
         request.httpMethod = method
         // A request whose answer is lost holds up every one queued after it.
         request.timeoutInterval = 15

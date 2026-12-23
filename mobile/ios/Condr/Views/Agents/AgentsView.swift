@@ -4,8 +4,8 @@ import SwiftUI
 /// The first screen (ADR 0041): every computer's Agents at a glance, then "Needs you",
 /// then every Agent by what it is doing, across every paired Device.
 struct AgentsView: View {
-    @Environment(Session.self) private var session
-    @Environment(Router.self) private var router
+    @EnvironmentObject private var session: Session
+    @EnvironmentObject private var router: Router
     @Namespace private var zoom
     @State private var scrubbing = false
     /// `-offset 80` opens the screen already scrolled, to review how the score folds.
@@ -13,7 +13,6 @@ struct AgentsView: View {
         point: CGPoint(x: 0, y: UserDefaults.standard.double(forKey: "offset")))
 
     var body: some View {
-        @Bindable var router = router
         NavigationStack(path: $router.agentsPath) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 30) {
@@ -26,11 +25,11 @@ struct AgentsView: View {
                 .padding(.horizontal, 16)
                 .padding(.top, 14)
                 .padding(.bottom, 24)
-                .animation(.smooth, value: session.agents.map(\.agent.status))
+                .animation(.easeInOut, value: session.agents.map(\.agent.status))
             }
             .scrollPosition($position)
             .scrollDisabled(scrubbing)
-            .coordinateSpace(.named(Score.space))
+            .coordinateSpace(name: Score.space)
             .background(Color(.systemGroupedBackground))
             .overlay(alignment: .top) { StatusBarFade() }
             // The tab names the screen and the score heads it; the title stays for the
@@ -102,7 +101,7 @@ struct Card<Content: View>: View {
         VStack(spacing: 0) { content }
             .background(
                 Color(.secondarySystemGroupedBackground),
-                in: .rect(cornerRadius: 26, style: .continuous))
+                in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 }
 
@@ -175,9 +174,9 @@ struct NeedsYouCard: View {
         .padding(16)
         .background(
             Color(.secondarySystemGroupedBackground),
-            in: .rect(cornerRadius: 26, style: .continuous)
+            in: RoundedRectangle(cornerRadius: 26, style: .continuous)
         )
-        .contentShape(.rect(cornerRadius: 26))
+        .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityHint("Opens the terminal")
     }
@@ -247,7 +246,7 @@ struct BlockedOnView: View {
                         .font(.caption.weight(.semibold))
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
-                        .background(.fill.secondary, in: .rect(cornerRadius: 5, style: .continuous))
+                        .background(.fill.secondary, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
                         .foregroundStyle(.secondary)
                     Text(detail.text)
                         .font(.system(.callout, design: .monospaced))
@@ -263,7 +262,7 @@ struct BlockedOnView: View {
         .padding(.vertical, 11)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            Color(.tertiarySystemGroupedBackground), in: .rect(cornerRadius: 16, style: .continuous)
+            Color(.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous)
         )
     }
 }
@@ -277,7 +276,7 @@ struct AgentRow: View {
         )
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .contentShape(.rect)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 }
@@ -291,7 +290,7 @@ struct AllClear: View {
                 .font(.system(size: 15, weight: .bold))
                 .foregroundStyle(.secondary)
                 .frame(width: 42, height: 42)
-                .background(.fill.tertiary, in: .rect(cornerRadius: 13, style: .continuous))
+                .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 Text("Nothing needs you")
                     .font(.headline)
@@ -308,7 +307,7 @@ struct AllClear: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             Color(.secondarySystemGroupedBackground),
-            in: .rect(cornerRadius: 26, style: .continuous))
+            in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 }
 
@@ -316,7 +315,7 @@ struct CardPress: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .animation(.snappy(duration: 0.2), value: configuration.isPressed)
+            .animation(.easeOut(duration: 0.2), value: configuration.isPressed)
     }
 }
 
