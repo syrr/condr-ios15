@@ -189,7 +189,7 @@ func agentSummary(_ statuses: [AgentStatus]) -> Text {
         return Text(statuses.isEmpty ? "No agents" : "\(statuses.count) idle")
     }
     let need = Text("\(blocked) \(blocked == 1 ? "needs" : "need") you").bold()
-        .foregroundStyle(AgentStatus.blocked.tint)
+        .foregroundColor(AgentStatus.blocked.tint)
     return rest.isEmpty ? need : Text("\(need) · \(rest)")
 }
 
