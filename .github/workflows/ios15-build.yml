@@ -34,14 +34,26 @@ env:
 
 jobs:
   build:
-    name: Build iOS 15 TrollStore IPA
-    runs-on: macos-26
+    name: Build iOS 15 TrollStore IPA (${{ matrix.runner }})
+    # macOS runner queues have been timing out unpicked; race the labels that can
+    # carry an Xcode 26+ toolchain and take whichever starts.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26, xcode-27, macos-15]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - run: xcodebuild -version
+      - name: Select the newest Xcode
+        run: |
+          ls -d /Applications/Xcode*.app 2>/dev/null || true
+          newest=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$newest" ]; then sudo xcode-select --switch "$newest/Contents/Developer"; fi
+          xcodebuild -version
+          swift --version
       - run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim
       - uses: Swatinem/rust-cache@v2
         with:
@@ -133,7 +145,7 @@ jobs:
           shasum -a 256 "$RUNNER_TEMP/$IPA"
       - uses: actions/upload-artifact@v7
         with:
-          name: condr-ios15-ipa
+          name: condr-ios15-ipa-${{ matrix.runner }}
           path: ${{ runner.temp }}/condr-companion-*-ios15.ipa
           if-no-files-found: error
           retention-days: 14
