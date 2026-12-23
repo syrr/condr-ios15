@@ -105,7 +105,7 @@ struct TerminalPage: View {
                         if let agent = pane.agent {
                             StatusGlyph(status: agent.status, size: 6, ripple: true)
                             if agent.status.needsYou {
-                                Text(agent.status.title).fontWeight(.semibold)
+                                Text(agent.status.title).bold()
                                     .foregroundStyle(agent.status.tint)
                             } else {
                                 Text(agent.status.title)

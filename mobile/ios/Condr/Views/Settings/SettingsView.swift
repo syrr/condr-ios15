@@ -15,7 +15,7 @@ struct SettingsView: View {
                     NavigationLink(value: SettingsRoute.phoneName, chevron: true) {
                         HStack(spacing: 14) {
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .fill(.fill.tertiary)
+                                .fill(Color(.tertiarySystemFill))
                                 .overlay {
                                     Image(systemName: "iphone")
                                         .font(.system(size: 26, weight: .light))
@@ -239,7 +239,7 @@ struct LostPhone: View {
             Text("\(number)")
                 .font(.subheadline.weight(.bold).monospacedDigit())
                 .frame(width: 24, height: 24)
-                .background(.fill.tertiary, in: Circle())
+                .background(Color(.tertiarySystemFill), in: Circle())
             Text(text)
                 .font(.body)
                 .fixedSize(horizontal: false, vertical: true)

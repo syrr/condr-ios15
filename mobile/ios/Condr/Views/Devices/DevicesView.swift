@@ -47,7 +47,7 @@ struct DeviceTile: View {
     var body: some View {
         let statuses = session.agents(of: device).map(\.agent.status).byUrgency()
         RoundedRectangle(cornerRadius: side * 0.28, style: .continuous)
-            .fill(.fill.tertiary)
+            .fill(Color(.tertiarySystemFill))
             .overlay {
                 switch device.status {
                 case .connected where !statuses.isEmpty:
@@ -300,7 +300,7 @@ struct PaneRow: View {
 func agentStatusLine(_ agent: AgentView, kind: Bool = false) -> Text {
     let prefix = kind ? Text("\(agent.label) · ") : Text("")
     if agent.status.needsYou {
-        let need = Text(agent.status.title).fontWeight(.semibold).foregroundStyle(
+        let need = Text(agent.status.title).bold().foregroundStyle(
             agent.status.tint)
         let on = agent.detail.map { " · \($0)" } ?? ""
         return Text("\(prefix)\(need)\(on)")

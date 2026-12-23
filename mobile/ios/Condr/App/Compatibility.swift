@@ -32,7 +32,7 @@ nonisolated struct Duration: Equatable, Sendable {
 
 extension Task where Success == Void, Failure == Never {
     static func sleep(for duration: Duration) async throws {
-        try await sleep(nanoseconds: duration.nanoseconds)
+        try await Task<Never, Never>.sleep(nanoseconds: duration.nanoseconds)
     }
 }
 
@@ -246,7 +246,7 @@ extension View {
                         shape.fill(tint.opacity(0.85))
                     }
                 }
-                .overlay { shape.strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5) }
+                .overlay { shape.stroke(Color.primary.opacity(0.12), lineWidth: 0.5) }
                 .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
         }
     }
@@ -376,6 +376,8 @@ struct NavigationTransition {
 
 extension View {
     func contentTransition(_ transition: ContentTransition) -> some View { self }
+    /// View.tracking is iOS 16 (Text.tracking is older and still used where it applies).
+    func tracking(_ value: CGFloat) -> some View { self }
 
     /// scrollContentBackground(.hidden) is iOS 16; on iOS 15 the editor's own
     /// background is cleared through the appearance proxy.

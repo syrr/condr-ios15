@@ -246,7 +246,7 @@ struct BlockedOnView: View {
                         .font(.caption.weight(.semibold))
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
-                        .background(.fill.secondary, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                        .background(Color(.secondarySystemFill), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
                         .foregroundStyle(.secondary)
                     Text(detail.text)
                         .font(.system(.callout, design: .monospaced))
@@ -290,7 +290,7 @@ struct AllClear: View {
                 .font(.system(size: 15, weight: .bold))
                 .foregroundStyle(.secondary)
                 .frame(width: 42, height: 42)
-                .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 Text("Nothing needs you")
                     .font(.headline)

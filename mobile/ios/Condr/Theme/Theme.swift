@@ -188,7 +188,7 @@ func agentSummary(_ statuses: [AgentStatus]) -> Text {
         if !rest.isEmpty { return Text(rest) }
         return Text(statuses.isEmpty ? "No agents" : "\(statuses.count) idle")
     }
-    let need = Text("\(blocked) \(blocked == 1 ? "needs" : "need") you").fontWeight(.semibold)
+    let need = Text("\(blocked) \(blocked == 1 ? "needs" : "need") you").bold()
         .foregroundStyle(AgentStatus.blocked.tint)
     return rest.isEmpty ? need : Text("\(need) · \(rest)")
 }
@@ -233,7 +233,6 @@ struct AgentMark: View {
             Image(systemName: "terminal")
                 .resizable()
                 .scaledToFit()
-                .fontWeight(.medium)
                 .foregroundStyle(.secondary)
         }
     }
@@ -250,7 +249,7 @@ struct AgentAvatar: View {
 
     var body: some View {
         RoundedRectangle(cornerRadius: side * 0.3, style: .continuous)
-            .fill(.fill.tertiary)
+            .fill(Color(.tertiarySystemFill))
             .overlay { AgentMark(kind: kind).padding(side * 0.24) }
             .frame(width: side, height: side)
             .overlay(alignment: .bottomTrailing) {
@@ -272,7 +271,7 @@ struct WorkspaceAvatar: View {
 
     var body: some View {
         RoundedRectangle(cornerRadius: side * 0.26, style: .continuous)
-            .fill(.fill.secondary)
+            .fill(Color(.secondarySystemFill))
             .overlay {
                 Text(name.prefix(1).uppercased())
                     .font(.system(size: side * 0.56, weight: .semibold, design: .rounded))

@@ -378,7 +378,7 @@ struct InviteStep: View {
             Text("\(number)")
                 .font(.footnote.weight(.bold).monospacedDigit())
                 .frame(width: 24, height: 24)
-                .background(.fill.secondary, in: Circle())
+                .background(Color(.secondarySystemFill), in: Circle())
             text.font(.body)
         }
     }
@@ -963,7 +963,7 @@ struct PairedPreview: View {
                             .frame(width: 6, height: 6)
                         Text("Connected")
                         Text("·")
-                        Text(key.prefix(8)).monospaced()
+                        Text(key.prefix(8)).font(.system(size: 11, weight: .semibold, design: .monospaced))
                     }
                     .font(.system(size: 11))
                     .foregroundStyle(.white.opacity(0.5))
